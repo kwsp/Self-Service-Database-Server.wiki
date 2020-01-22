@@ -2,12 +2,74 @@ Welcome to the Self-Service-Database-Server wiki!
 
 # Deploying on Windows
 
-Deploying on windows is achieved with (Docker)[https://docs.docker.com/docker-for-windows/]. Please follow the link to install Docker on Windows. During installation, keep the "Use Windows container instead of Linux container unchecked" as our application is based on a Python3.7 Ubuntu images.
+Deploying is trivial with (Docker)[https://docs.docker.com/docker-for-windows/] as the API server is in itself stateless and containerization should be the preferred method for production. Please follow the link to install Docker on Windows. There is a tested Dockerfile that will run the API server on port 5100 with a Gunicorn server.
+
+Modify the mssql_url field in credentials.config to plug in your database. Only modify username, password, url, port and database name.
+`mssql_url = <SQL dialect>+<SQL driver>://<username>:<password>@<url>:<port>/<database name>`
+
+Go to the project root directory and run the following command to build a Docker image tagged as `ssd_server:latest`
+
+```powershell
+docker build -t ssd_server:latest .
+```
+
+Execute the following command to run this docker image detached in a container named `ssd_container`, exposing port 5100. This container will destroy itself when it is stopped (preferred for stateless apps).
+
+```powershell
+docker run -d --rm -p 5100:5100 --name ssd_container ssd_server
+```
+
+# Debugging on Windows
+
+Deploying with Docker is *highly recommended*. For debug purposes, the following procedure to setup the app is tested on Windows 10 Powershell. Make sure you set the following in Powershell so python virtual environments can be properly activated. 
+
+```powershell
+Set-ExecutionPolicy RemoteSigned
+```
 
 ## Get the source code
 
 ```powershell
-git clone git@github.com:haolinnie/Self-Service-Database-Server.git
+git clone https://github.com/haolinnie/Self-Service-Database-Server.git
 ```
 
 ## Add database configurations
+
+Edit the credentials.config file to plug in your MS SQL Server database credentials. OR keep the configuration as is and run the following command to start a development database server in a container named `sql1` initialized with sample data in Docker.
+
+```powershell
+docker run --rm -e 'ACCEPT_EULA=Y' -e 'MSSQL_SA_PASSWORD=yourStrong(!)Password' \
+   -p 1433:1433 --name sql1 \
+   -d mcr.microsoft.com/mssql/server:2019-GA-ubuntu-16.04
+
+docker cp data/create_sample_database_mssql.sql sql1:/tmp
+docker exec -it sql1 /opt/mssql-tools/bin/sqlcmd \
+   -S localhost -U SA -P "yourStrong(!)Password" \
+   -i '/tmp/create_sample_database_mssql.sql'
+```
+
+### Create a python virtual environment
+
+```powershell
+python3 -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+### Install dependencies
+
+```powershell
+pip install --upgrade pip
+pip install -r requirements.txt
+pip install -r requirements-dev.txt
+```
+
+### Run the development server
+
+```powershell
+$env:FLASK_APP = "api:create_app()"
+$env:FLASK_RUN_PORT = 5100
+flask run
+```
+
+Go to `http://127.0.0.1:5100/` in a browser to test out the debugger :)
+

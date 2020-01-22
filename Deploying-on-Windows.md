@@ -1,27 +1,27 @@
-Welcome to the Self-Service-Database-Server wiki!
-
 # Deploying on Windows
 
-Deploying is trivial with (Docker)[https://docs.docker.com/docker-for-windows/] as the API server is in itself stateless and containerization should be the preferred method for production. Please follow the link to install Docker on Windows. There is a tested Dockerfile that will run the API server on port 5100 with a Gunicorn server.
+Deploying is trivial with [Docker](https://docs.docker.com/docker-for-windows/). The API server is in itself stateless and containerization should be the preferred method for production. Please follow the link to install Docker on Windows. There is a tested Dockerfile that will run the API server on port 5100 with a Gunicorn server.
 
-Modify the mssql_url field in credentials.config to plug in your database. Only modify username, password, url, port and database name.
+1. Modify the mssql_url field in `credentials.config` to plug in your database. Only modify username, password, url, port and database name.
 `mssql_url = <SQL dialect>+<SQL driver>://<username>:<password>@<url>:<port>/<database name>`
 
-Go to the project root directory and run the following command to build a Docker image tagged as `ssd_server:latest`
+2. Go to the project root directory and run the following command to build a Docker image tagged as `ssd_server:latest`
 
 ```powershell
 docker build -t ssd_server:latest .
 ```
 
-Execute the following command to run this docker image detached in a container named `ssd_container`, exposing port 5100. This container will destroy itself when it is stopped (preferred for stateless apps).
+3. Execute the following command to run this docker image detached in a container named `ssd_container`, exposing port 5100. This container will destroy itself when it is stopped (preferred for stateless apps).
 
 ```powershell
 docker run -d --rm -p 5100:5100 --name ssd_container ssd_server
 ```
 
+Ideally the IP of this container(s) should be shielded behind a reverse proxy like [NGINX](https://www.nginx.com/). Configuration of a reverse proxy depends on the use case is thus not provided.
+
 # Debugging on Windows
 
-Deploying with Docker is *highly recommended*. For debug purposes, the following procedure to setup the app is tested on Windows 10 Powershell. Make sure you set the following in Powershell so python virtual environments can be properly activated. 
+Deploying with Docker is **highly recommended**. For debug purposes, the following procedure to setup the app is tested on Windows 10 Powershell. Make sure you set the following in Powershell so python virtual environments can be properly activated. 
 
 ```powershell
 Set-ExecutionPolicy RemoteSigned
@@ -31,6 +31,7 @@ Set-ExecutionPolicy RemoteSigned
 
 ```powershell
 git clone https://github.com/haolinnie/Self-Service-Database-Server.git
+cd Self-Service-Database-Server
 ```
 
 ## Add database configurations
@@ -70,6 +71,8 @@ $env:FLASK_APP = "api:create_app()"
 $env:FLASK_RUN_PORT = 5100
 flask run
 ```
+
+### Play around
 
 Go to `http://127.0.0.1:5100/` in a browser to test out the debugger :)
 

@@ -1,4 +1,4 @@
-# Getting started on Unix
+# Getting started on Unix (Linux, MacOS)
 
 - [Development](#development)
 - [Production](#production)

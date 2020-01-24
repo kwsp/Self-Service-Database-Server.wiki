@@ -1,4 +1,4 @@
-# Getting started on Unix
+# Getting started on Windows
 
 - [Development](#development)
 - [Production](#production)

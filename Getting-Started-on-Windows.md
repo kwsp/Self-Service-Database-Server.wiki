@@ -1,7 +1,7 @@
 # Getting started on Windows
 
-- [Development](#development)
 - [Production](#production)
+- [Development](#development)
 
 ## Production
 
